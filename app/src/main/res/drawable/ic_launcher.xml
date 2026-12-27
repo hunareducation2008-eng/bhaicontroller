@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- रंगीन बैकग्राउंड -->
+    <path android:fillColor="#1A1040" android:pathData="M0,0h108v108h-108z" />
+    <path android:fillColor="#4A00E0" android:pathData="M0,0 L108,0 L108,58 C75,85 33,35 0,68 Z" />
+    <path android:fillColor="#00C6FF" android:pathData="M0,88 C35,62 72,98 108,72 L108,108 L0,108 Z" />
+    <!-- कंट्रोलर बॉडी -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M34,38 h40 c12,0 18,12 16,26 c-1,8 -8,14 -14,9 l-8,-8 h-28 l-8,8 c-6,5 -13,-1 -14,-9 c-2,-14 4,-26 16,-26 z" />
+    <!-- बाएँ D-Pad (प्लस बटन) -->
+    <path android:fillColor="#2575FC" android:pathData="M36,48 h5 v14 h-5 z" />
+    <path android:fillColor="#2575FC" android:pathData="M31.5,52.5 h14 v5 h-14 z" />
+    <!-- दाएँ रंगीन बटन -->
+    <path android:fillColor="#FF2E63" android:pathData="M71,48 a3.5,3.5 0 1,0 0,7 a3.5,3.5 0 1,0 0,-7" />
+    <path android:fillColor="#00D2D3" android:pathData="M65,54 a3.5,3.5 0 1,0 0,7 a3.5,3.5 0 1,0 0,-7" />
+    <path android:fillColor="#FECA57" android:pathData="M77,54 a3.5,3.5 0 1,0 0,7 a3.5,3.5 0 1,0 0,-7" />
+    <path android:fillColor="#1DD1A1" android:pathData="M71,60 a3.5,3.5 0 1,0 0,7 a3.5,3.5 0 1,0 0,-7" />
+</vector>
