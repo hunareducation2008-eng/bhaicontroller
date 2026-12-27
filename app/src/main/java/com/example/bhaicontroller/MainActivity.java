@@ -28,6 +28,8 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout root = new FrameLayout(this);
+        root.setBackgroundResource(R.drawable.bg_theme);
+
         screenshot = new ImageView(this);
         screenshot.setScaleType(ImageView.ScaleType.FIT_XY);
         root.addView(screenshot);
@@ -37,6 +39,8 @@ public class MainActivity extends Activity {
         root.addView(pad);
 
         LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(12, 12, 12, 12);
         bar.addView(button("Visible", () -> startActivity(
                 new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE))));
         bar.addView(button("Connect", this::chooseDevice));
@@ -51,7 +55,9 @@ public class MainActivity extends Activity {
             status.setText("Rotation " + rotation * 90);
         }));
         status = new TextView(this);
-        status.setTextColor(0xFFFFFF00);
+        status.setTextColor(0xFF00F2FE);
+        status.setTextSize(14);
+        status.setPadding(16, 0, 8, 0);
         bar.addView(status);
 
         root.addView(bar, new FrameLayout.LayoutParams(
@@ -80,6 +86,12 @@ public class MainActivity extends Activity {
     private Button button(String text, Runnable action) {
         Button b = new Button(this);
         b.setText(text);
+        b.setTextColor(0xFFFFFFFF);
+        b.setAllCaps(false);
+        b.setBackgroundResource(R.drawable.btn_style);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMargins(8, 8, 8, 8);
+        b.setLayoutParams(lp);
         b.setOnClickListener(v -> {
             try {
                 action.run();
