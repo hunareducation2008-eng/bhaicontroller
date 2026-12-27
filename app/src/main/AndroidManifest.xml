@@ -8,6 +8,8 @@
 
     <application
         android:label="Bhai Controller"
+        android:icon="@drawable/ic_launcher"
+        android:roundIcon="@drawable/ic_launcher"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
         <activity
             android:name="com.example.bhaicontroller.MainActivity"
@@ -21,3 +23,4 @@
         </activity>
     </application>
 </manifest>
+
