@@ -524,4 +524,159 @@ public class MainActivity extends Activity {
         String[] names = new String[list.size()];
         for (int i = 0; i < names.length; i++) {
             String n = list.get(i).getName();
- 
+                    names[i] = (n != null && !n.isEmpty()) ? n : list.get(i).getAddress();
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("Select Game Phone")
+                .setItems(names, (d, i) -> {
+                    if (hid != null && hasBtPermissions()) {
+                        try {
+                            hid.connect(list.get(i));
+                            setStatus("● Connecting...", "#FECA57");
+                        } catch (SecurityException e) {
+                            setStatus("● Permission error", "#FF6B6B");
+                        }
+                    }
+                }).show();
+    }
+
+    private void disconnectHost() {
+        if (hid != null && host != null && hasBtPermissions()) {
+            try {
+                hid.disconnect(host);
+            } catch (SecurityException ignored) {}
+        }
+    }
+
+    private void sendReport() {
+        if (hid == null || host == null || !hasBtPermissions()) return;
+        byte[] report = new byte[7];
+        report[0] = (byte) (buttonsMask & 0xFF);
+        report[1] = (byte) ((buttonsMask >> 8) & 0xFF);
+        report[2] = (byte) (hatState & 0x0F);
+        report[3] = (byte) joyX;
+        report[4] = (byte) joyY;
+        report[5] = 0;
+        report[6] = 0;
+        try {
+            hid.sendReport(host, 1, report);
+        } catch (SecurityException ignored) {}
+    }
+
+    private static byte[] gamepadDescriptor() {
+        return new byte[]{
+                (byte) 0x05, (byte) 0x01,
+                (byte) 0x09, (byte) 0x05,
+                (byte) 0xA1, (byte) 0x01,
+                (byte) 0x85, (byte) 0x01,
+                (byte) 0x05, (byte) 0x09,
+                (byte) 0x19, (byte) 0x01,
+                (byte) 0x29, (byte) 0x10,
+                (byte) 0x15, (byte) 0x00,
+                (byte) 0x25, (byte) 0x01,
+                (byte) 0x75, (byte) 0x01,
+                (byte) 0x95, (byte) 0x10,
+                (byte) 0x81, (byte) 0x02,
+                (byte) 0x05, (byte) 0x01,
+                (byte) 0x09, (byte) 0x39,
+                (byte) 0x15, (byte) 0x00,
+                (byte) 0x25, (byte) 0x07,
+                (byte) 0x35, (byte) 0x00,
+                (byte) 0x46, (byte) 0x3B, (byte) 0x01,
+                (byte) 0x65, (byte) 0x14,
+                (byte) 0x75, (byte) 0x04,
+                (byte) 0x95, (byte) 0x01,
+                (byte) 0x81, (byte) 0x42,
+                (byte) 0x75, (byte) 0x04,
+                (byte) 0x95, (byte) 0x01,
+                (byte) 0x81, (byte) 0x03,
+                (byte) 0x09, (byte) 0x30,
+                (byte) 0x09, (byte) 0x31,
+                (byte) 0x09, (byte) 0x32,
+                (byte) 0x09, (byte) 0x35,
+                (byte) 0x15, (byte) 0x81,
+                (byte) 0x25, (byte) 0x7F,
+                (byte) 0x75, (byte) 0x08,
+                (byte) 0x95, (byte) 0x04,
+                (byte) 0x81, (byte) 0x02,
+                (byte) 0xC0
+        };
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (hid != null) {
+            try {
+                if (hasBtPermissions()) hid.unregisterApp();
+            } catch (SecurityException ignored) {}
+            if (adapter != null) adapter.closeProfileProxy(BluetoothProfile.HID_DEVICE, hid);
+        }
+        super.onDestroy();
+    }
+
+    private static class JoystickView extends View {
+        interface Listener { void onMove(int x, int y); }
+        private final Listener listener;
+        private final Paint ringPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint knobPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint knobStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private float cx, cy, baseR, knobX, knobY, knobR;
+
+        JoystickView(Context ctx, Listener listener) {
+            super(ctx);
+            this.listener = listener;
+            bgPaint.setColor(Color.parseColor("#661E1B3A"));
+            ringPaint.setColor(Color.parseColor("#00F2FE"));
+            ringPaint.setStyle(Paint.Style.STROKE);
+            ringPaint.setStrokeWidth(6f);
+            knobPaint.setColor(Color.parseColor("#6A11CB"));
+            knobStroke.setColor(Color.parseColor("#FF2E63"));
+            knobStroke.setStyle(Paint.Style.STROKE);
+            knobStroke.setStrokeWidth(5f);
+        }
+
+        @Override
+        protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+            cx = w / 2f;
+            cy = h / 2f;
+            baseR = Math.min(w, h) * 0.42f;
+            knobR = baseR * 0.42f;
+            knobX = cx;
+            knobY = cy;
+        }
+
+        @Override
+        protected void onDraw(Canvas c) {
+            c.drawCircle(cx, cy, baseR, bgPaint);
+            c.drawCircle(cx, cy, baseR, ringPaint);
+            c.drawCircle(knobX, knobY, knobR, knobPaint);
+            c.drawCircle(knobX, knobY, knobR, knobStroke);
+        }
+
+        @Override
+        public boolean onTouchEvent(MotionEvent e) {
+            int a = e.getActionMasked();
+            if (a == MotionEvent.ACTION_DOWN || a == MotionEvent.ACTION_MOVE) {
+                float dx = e.getX() - cx;
+                float dy = e.getY() - cy;
+                float dist = (float) Math.hypot(dx, dy);
+                if (dist > baseR) {
+                    dx = dx * baseR / dist;
+                    dy = dy * baseR / dist;
+                }
+                knobX = cx + dx;
+                knobY = cy + dy;
+                invalidate();
+                listener.onMove(Math.round((dx / baseR) * 127f), Math.round((dy / baseR) * 127f));
+            } else if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) {
+                knobX = cx;
+                knobY = cy;
+                invalidate();
+                listener.onMove(0, 0);
+            }
+            return true;
+        }
+    }
+}
+
