@@ -447,7 +447,8 @@ public class MainActivity extends Activity {
                         "Bhai Controller",
                         "Bluetooth Gamepad",
                         "Bhai",
-                        BluetoothHidDevice.SUBCLASS2_GAMEPAD,
+                                               (byte) 0x08,
+                    
                         gamepadDescriptor());
                 try {
                     hid.registerApp(sdp, null, null, getMainExecutor(), callback);
